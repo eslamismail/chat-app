@@ -35,9 +35,9 @@ return [
             'app_id' => env('PUSHER_APP_ID'),
             'options' => [
                 'cluster' => env('PUSHER_APP_CLUSTER'),
-                'useTLS' => true,
-                'host' => 'socket-service',
-                'port' => 6001,
+                'useTLS' => false,
+                'host' => env('PUSHER_HOST', 'socket-service'),
+                'port' => env('PUSHER_PORT', 6001),
                 'scheme' => 'http',
                 'curl_options' => [
                     CURLOPT_SSL_VERIFYHOST => 0,

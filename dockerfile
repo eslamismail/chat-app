@@ -1,8 +1,10 @@
-FROM webdevops/php-apache:latest
+FROM webdevops/php-apache:8.5
 
-WORKDIR /var/www
-ADD . /var/www
-RUN composer install
-EXPOSE 6001
+RUN apt-get update -y && apt-get install -y default-mysql-client && rm -rf /var/lib/apt/lists/*
 
-CMD ["php", "artisan", "websockets:serve"]
+WORKDIR /app
+ADD . .
+RUN composer install --no-interaction
+RUN mkdir -p storage/logs storage/framework/sessions storage/framework/views
+RUN chmod -R 777 storage bootstrap/cache
+RUN a2enmod rewrite

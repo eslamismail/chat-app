@@ -31,6 +31,16 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 -   rename .env.example to .env
 -   write on cmd or terminal docker-compose up --build
 
+## First run
+
+-   docker exec post_app php artisan migrate
+-   docker exec post_app php artisan passport:keys
+-   docker exec post_app php artisan passport:client --personal --name="Personal Access Client"
+
+## After updating dependencies
+
+-   docker-compose up --build --renew-anon-volumes -d (otherwise the old vendor volume is reused)
+
 ## Mysql
 
 -   username : root

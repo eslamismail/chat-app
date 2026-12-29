@@ -38,7 +38,7 @@
               Like
               <span
                 v-if="singlePost && singlePost.likes"
-                class="badge"
+                class="badge text-reset"
               >{{singlePost.likes.length}}</span>
             </button>
             <small class="text-muted">{{created_at}}</small>
@@ -49,10 +49,9 @@
   </div>
 </template>
 <script>
-import "~/assets/js/fontawnome";
 import moment from "moment";
-import PostImage from "~/components/posts/image";
-import PostComment from "~/components/posts/comments";
+import PostImage from "~/components/posts/image.vue";
+import PostComment from "~/components/posts/comments.vue";
 export default {
   name: "PostIndex",
   props: ["post"],
@@ -112,7 +111,7 @@ export default {
     likeClass() {
       if (this.singlePost && this.singlePost.likes) {
         for (let index = 0; index < this.singlePost.likes.length; index++) {
-          if (this.singlePost.likes[index].user_id == $nuxt.user.id) {
+          if (this.singlePost.likes[index].user_id == this.$session.user.id) {
             return "btn-primary";
           }
         }

@@ -1,6 +1,8 @@
 .jumbotron {
   padding-top: 3rem;
   padding-bottom: 3rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
   margin-bottom: 0;
 }
 @media (min-width: 768px) {

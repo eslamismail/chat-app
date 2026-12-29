@@ -1,15 +1,14 @@
 <template>
   <div>
-    <b-img @click.prevent="showModal()" :src="image" thumbnail center alt="Responsive image"></b-img>
+    <b-img @click.prevent="showModal()" :src="image" thumbnail placement="center" alt="Responsive image"></b-img>
     <a-modal
-      :visible="visible"
+      :open="visible"
       @ok="handleOk"
       @cancel="handleCancel"
       class="full-page"
       :footer="null"
-      :header="null"
     >
-      <b-img :src="image" thumbnail center alt="Responsive image"></b-img>
+      <b-img :src="image" thumbnail placement="center" alt="Responsive image"></b-img>
     </a-modal>
   </div>
 </template>

@@ -1,98 +1,45 @@
-require("dotenv").config();
-const { join } = require("path");
-const { copySync, removeSync } = require("fs-extra");
-export default {
-  mode: "spa",
-  /*
-   ** Headers of the page
-   */
-  srcDir: __dirname,
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 
-  env: {
-    apiUrl: process.env.API_URL || process.env.APP_URL + "/api",
-    baseURL: process.env.API_URL || process.env.APP_URL,
-    appName: process.env.APP_NAME || "Laravel Nuxt",
-    appLocale: process.env.APP_LOCALE || "en",
-    githubAuth: !!process.env.GITHUB_CLIENT_ID,
-    MIX_PUSHER_APP_KEY: process.env.PUSHER_APP_KEY
-  },
+// The project's .env lives next to the Laravel app, one level up.
+dotenv.config({
+  path: ["../.env", "../.env.example"].map(file =>
+    fileURLToPath(new URL(file, import.meta.url))
+  ),
+  quiet: true
+});
 
-  head: {
-    title: process.env.npm_package_name || "",
-    meta: [
-      { charset: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      {
-        hid: "description",
-        name: "description",
-        content: process.env.npm_package_description || ""
-      }
-    ],
-    link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }]
-  },
-  /*
-   ** Customize the progress-bar color
-   */
-  loading: "~/components/loading.vue",
-  /*
-   ** Global CSS
-   */
-  css: [],
-  /*
-   ** Plugins to load before mounting the App
-   */
-  plugins: [
-    { src: "~plugins/axios" },
-    { src: "~plugins/ant-design-vue" },
-    { src: "~/plugins/echo.js", ssr: false }
-  ],
-  buildModules: [],
-  /*
-   ** Nuxt.js dev-modules
-   */
+export default defineNuxtConfig({
+  compatibilityDate: "2026-12-01",
+  ssr: false,
+  srcDir: ".",
+  dir: { public: "static" },
+  telemetry: false,
+  experimental: { appManifest: false },
 
-  /*
-   ** Nuxt.js modules
-   */
-  modules: ["bootstrap-vue/nuxt"],
-
-  /*
-   ** Build configuration
-   */
-  build: {
-    extractCSS: true,
-    extend(config, { isDev, isClient }) {
-      config.node = {
-        fs: "empty"
-      };
+  runtimeConfig: {
+    public: {
+      apiUrl: process.env.API_URL || process.env.APP_URL + "/api",
+      pusherKey: process.env.PUSHER_APP_KEY,
+      pusherCluster: process.env.PUSHER_APP_CLUSTER || "mt1"
     }
   },
 
-  hooks: {
-    generate: {
-      done(generator) {
-        // Copy dist files to public/_nuxt
-        if (
-          generator.nuxt.options.dev === false &&
-          generator.nuxt.options.mode === "spa"
-        ) {
-          const publicDir = join(
-            generator.nuxt.options.rootDir,
-            "public",
-            "_nuxt"
-          );
-          removeSync(publicDir);
-          copySync(
-            join(generator.nuxt.options.generate.dir, "_nuxt"),
-            publicDir
-          );
-          copySync(
-            join(generator.nuxt.options.generate.dir, "200.html"),
-            join(publicDir, "index.html")
-          );
-          removeSync(generator.nuxt.options.generate.dir);
-        }
-      }
+  app: {
+    head: {
+      title: "post",
+      meta: [
+        { charset: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "description", content: "My incredible Nuxt.js project" }
+      ],
+      link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }]
     }
-  }
-};
+  },
+
+  css: [
+    "bootstrap/dist/css/bootstrap.css",
+    "bootstrap-vue-next/dist/bootstrap-vue-next.css",
+    "@fortawesome/fontawesome-free/css/all.css"
+  ]
+});

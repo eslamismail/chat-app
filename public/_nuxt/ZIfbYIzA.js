@@ -1,0 +1,1 @@
+import{d as e,f as t,i,m as n,r}from"#entry";var a=e(async()=>{let{$session:e}=n();if(!e.user)try{e.user=(await r.get(`/user`)).data}catch(e){if(!e.response)return i.error(`no internet`),t(`/login`);if(e.response.status==401)return t(`/login`);console.log(e)}});export{a as default};

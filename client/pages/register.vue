@@ -9,7 +9,7 @@
         </div>
         <div class="card-body">
           <form @submit.prevent="login" class="col-md-12" id="register" autocomplete="off">
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="text"
@@ -25,7 +25,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <b-form-file
                   accept="image/*"
@@ -42,7 +42,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="text"
@@ -58,7 +58,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="password"
@@ -74,7 +74,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="password"
@@ -90,7 +90,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <button class="btn btn-primary uppercase">register</button>
                 <nuxt-link to="/login" class="btn btn-link">already have account</nuxt-link>
@@ -103,16 +103,15 @@
   </div>
 </template>
 
+<script setup>
+definePageMeta({ layout: "simple" });
+useHead({ title: "User register" });
+</script>
+
 <script>
 import axios from "axios";
-const Cookie = require("js-cookie");
+import Cookie from "js-cookie";
 export default {
-  layout: "simple",
-  head() {
-    return {
-      title: "User register"
-    };
-  },
   data() {
     return {
       file: null,
@@ -133,7 +132,7 @@ export default {
       if (this.file) {
         form.append("avatar", this.file);
       }
-      this.$nuxt.$refs.loading.start();
+      this.$loading.start();
       this.formError.name = [];
       this.formError.password = [];
       this.formError.email = [];
@@ -142,19 +141,16 @@ export default {
       await axios
         .post("/signup", form)
         .then(async response => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           this.$message.success(response.data.message);
           await Cookie.set("token", response.data.access_token);
-          Echo.connector.pusher.config.auth.headers[
-            "Authorization"
-          ] = `Bearer ${response.data.access_token}`;
-          axios.defaults.headers.authorization = `Bearer ${response.data.access_token}`;
+          axios.defaults.headers.common.authorization = `Bearer ${response.data.access_token}`;
           await this.getUser();
           this.$router.push({ path: "/" });
         })
         .catch(err => {
           console.log(err);
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           if (!err.response) {
             this.$message.error("internet error");
           } else if (err.response.status == 422) {
@@ -166,15 +162,15 @@ export default {
     },
     async getUser() {
       this.$message.success("please wait afrew seconds while loading data");
-      this.$nuxt.$refs.loading.start();
-      $nuxt.user = await axios
+      this.$loading.start();
+      this.$session.user = await axios
         .get("/user")
         .then(res => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           return res.data;
         })
         .catch(err => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           return null;
         });
     }

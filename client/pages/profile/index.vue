@@ -19,28 +19,28 @@
     </div>
   </main>
 </template>
+<script setup>
+definePageMeta({ middleware: "authenticated" });
+</script>
+
 <script>
 import PostIndex from "~/components/posts/view.vue";
 export default {
-  middleware: "authenticated",
   components: { PostIndex },
   data() {
     return {
       user: null
     };
   },
-  head() {
-    return {
-      title: `${this.user ? this.user.name : ""} Profile`
-    };
-  },
   async created() {
-    await this.getUser($nuxt.user.id);
+    useHead({ title: () => `${this.user ? this.user.name : ""} Profile` });
+    await this.getUser(this.$session.user.id);
   },
-  async beforeRouteLeave(to, from, next) {
+  async beforeRouteLeave() {
     await Echo.leave("postsUpdated");
-    await Echo.leave(`post.${this.user.id}`);
-    next();
+    if (this.user) {
+      await Echo.leave(`post.${this.user.id}`);
+    }
   },
   methods: {
     async getUser(id) {
@@ -92,6 +92,6 @@ export default {
 };
 </script>
 <style scoped>
-@import "~assets/css/album.css";
+@import "~/assets/css/album.css";
 </style>
 

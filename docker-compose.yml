@@ -1,4 +1,3 @@
-version: "2"
 services:
   post-db:
     image: mysql:5.7.22
@@ -41,19 +40,20 @@ services:
   socket-service:
     build:
       context: .
-      dockerfile: dockerfile
+      dockerfile: Dockerfile
     container_name: socket_service
+    command: php artisan reverb:start --host=0.0.0.0 --port=6001
     ports:
       - 6001:6001
     depends_on:
       - post-app
     volumes:
-      - .:/var/www
-      - /var/www/vendor
-      - /var/www/storage/framework/views
-      - /var/www/storage/framework/sessions
-      - /var/www/bootstrap/cache
-      - /var/www/storage/logs
+      - .:/app
+      - /app/vendor
+      - /app/storage/framework/views
+      - /app/storage/framework/sessions
+      - /app/bootstrap/cache
+      - /app/storage/logs
     networks:
       - post-network
 

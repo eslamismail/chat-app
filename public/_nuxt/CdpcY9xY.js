@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{N as e,S as r,j as n,t}from"#entry";var i=t({name:`Simple`},[[`render`,function(t,i,a,o,s,c){return n(),r(`div`,null,[e(t.$slots,`default`)])}]]);export{i as default};

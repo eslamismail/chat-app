@@ -1,28 +1,11 @@
 <template lang="html">
-  <div class="loading-page" v-if="loading">
+  <div class="loading-page" v-if="$loading.active">
   <p>Loading</p>
     <b-spinner type="grow" label="Spinning"/>
     <b-spinner type="grow" label="Spinning"/>
     <b-spinner type="grow" label="Spinning"/>
   </div>
 </template>
-
-<script>
-export default {
-  data: () => ({
-    loading: false
-  }),
-  methods: {
-    start() {
-      this.loading = true;
-    },
-    finish() {
-      this.loading = false;
-    }
-  },
-  created() {}
-};
-</script>
 
 <style scoped>
 .loading-page {

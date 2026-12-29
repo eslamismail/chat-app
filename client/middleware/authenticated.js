@@ -1,24 +1,22 @@
 import axios from "axios";
-import { Messsage, message } from "ant-design-vue";
-export default async function({ store, redirect }) {
-  // If the user is not authenticated
-  if (!$nuxt.user) {
-    await axios
-      .get("/user")
-      .then(res => {
-        $nuxt.user = res.data;
-      })
-      .catch(err => {
-        if (!err.response) {
-          message.error("no internet");
-          $nuxt.user = null;
-          redirect("/login");
-        } else if (err.response.status == 401) {
-          redirect("/login");
-          $nuxt.user = null;
-        } else {
-          console.log(err);
-        }
-      });
+import { message } from "ant-design-vue";
+
+export default defineNuxtRouteMiddleware(async () => {
+  const { $session } = useNuxtApp();
+  if ($session.user) {
+    return;
   }
-}
+
+  try {
+    $session.user = (await axios.get("/user")).data;
+  } catch (err) {
+    if (!err.response) {
+      message.error("no internet");
+      return navigateTo("/login");
+    }
+    if (err.response.status == 401) {
+      return navigateTo("/login");
+    }
+    console.log(err);
+  }
+});

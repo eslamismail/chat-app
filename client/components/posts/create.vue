@@ -2,14 +2,14 @@
   <div>
     <a-modal
       :confirmLoading="loading"
-      v-model="showModal"
+      v-model:open="showModal"
       title="Create Post"
       centered
       @ok="handleOk"
       @cancel="handleCancel"
     >
       <form @submit.prevent="handleOk" id="post" class="justify-content-center">
-        <div class="form-group row justify-content-center">
+        <div class="mb-3 row justify-content-center">
           <div class="col-md-8">
             <textarea
               name="body"
@@ -20,7 +20,7 @@
             <errors v-if="errors && errors.body" :errors="errors.body" />
           </div>
         </div>
-        <div class="form-group row justify-content-center">
+        <div class="mb-3 row justify-content-center">
           <div class="col-md-8">
             <b-form-file
               accept="image/*"
@@ -38,7 +38,7 @@
   </div>
 </template>
 <script>
-import Errors from "~/components/errors";
+import Errors from "~/components/errors.vue";
 export default {
   components: { Errors },
   name: "PostCreate",

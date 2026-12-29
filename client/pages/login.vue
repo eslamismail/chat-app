@@ -9,7 +9,7 @@
         </div>
         <div class="card-body">
           <form @submit.prevent="login" class="col-md-12" id="login" autocomplete="off">
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="text"
@@ -25,7 +25,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <input
                   type="password"
@@ -41,7 +41,7 @@
                 >{{item}}</span>
               </div>
             </div>
-            <div class="form-group row">
+            <div class="mb-3 row">
               <div class="col-md-12">
                 <button class="btn btn-primary">Login</button>
                 <nuxt-link to="/register" class="btn btn-link">Don't have account</nuxt-link>
@@ -54,17 +54,15 @@
   </div>
 </template>
 
+<script setup>
+definePageMeta({ layout: "simple" });
+useHead({ title: "User Login" });
+</script>
+
 <script>
 import axios from "axios";
-const Cookie = require("js-cookie");
-import Vue from "vue";
+import Cookie from "js-cookie";
 export default {
-  layout: "simple",
-  head() {
-    return {
-      title: "User Login"
-    };
-  },
   data() {
     return {
       formError: {
@@ -83,22 +81,19 @@ export default {
       form = new FormData(form);
       this.formError.email = [];
       this.formError.password = [];
-      this.$nuxt.$refs.loading.start();
+      this.$loading.start();
       await axios
         .post("login", form)
         .then(async res => {
           this.$message.success("Welcom back!");
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           Cookie.set("token", res.data.access_token);
-          Echo.connector.pusher.config.auth.headers[
-            "Authorization"
-          ] = `Bearer ${res.data.access_token}`;
-          axios.defaults.headers.authorization = `Bearer ${res.data.access_token}`;
+          axios.defaults.headers.common.authorization = `Bearer ${res.data.access_token}`;
           await this.getUser();
           this.$router.push({ path: "/" });
         })
         .catch(err => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           if (!err.response) {
             this.$message.error("network error");
           } else if (err.response.status == 422) {
@@ -111,16 +106,16 @@ export default {
         });
     },
     async getUser() {
-      this.$nuxt.$refs.loading.start();
-      $nuxt.user = await axios
+      this.$loading.start();
+      this.$session.user = await axios
         .get("/user")
         .then(res => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           return res.data;
         })
         .catch(err => {
           console.log(err);
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           return null;
         });
     }

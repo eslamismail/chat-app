@@ -14,7 +14,7 @@
         <p>
           <button class="btn btn-primary" @click="open">
             Create post
-            <b-icon-file-plus></b-icon-file-plus>
+            <i class="fas fa-file-circle-plus"></i>
           </button>
         </p>
       </div>
@@ -26,18 +26,16 @@
     </div>
   </main>
 </template>
+<script setup>
+definePageMeta({ middleware: "authenticated" });
+useHead({ title: "My Posts" });
+</script>
+
 <script>
-import { BIconFilePlus } from "bootstrap-vue";
 import PostCreate from "~/components/posts/create.vue";
 import PostIndex from "~/components/posts/view.vue";
 export default {
-  components: { BIconFilePlus, PostCreate, PostIndex },
-  middleware: "authenticated",
-  head() {
-    return {
-      title: "My Posts"
-    };
-  },
+  components: { PostCreate, PostIndex },
   data() {
     return {
       posts: [],
@@ -47,15 +45,14 @@ export default {
       loading: false
     };
   },
-  async beforeRouteLeave(to, from, next) {
-    await Echo.leave(`post.${$nuxt.user.id}`);
+  async beforeRouteLeave() {
+    await Echo.leave(`post.${this.$session.user?.id}`);
     await Echo.leave("postsUpdated");
-    next();
   },
   async created() {
     await this.getPosts();
 
-    Echo.private(`post.${$nuxt.user.id}`).listen("PostOwner", e => {
+    Echo.private(`post.${this.$session.user.id}`).listen("PostOwner", e => {
       this.posts.unshift(e.post);
     });
 
@@ -94,7 +91,7 @@ export default {
     },
     handeOk(data) {
       this.loading = true;
-      this.$nuxt.$refs.loading.start();
+      this.$loading.start();
       axios
         .post("/posts", data)
         .then(response => {
@@ -103,37 +100,37 @@ export default {
           this.complete = true;
           this.errors = null;
           this.$message.success(response.data.message);
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
         })
         .catch(error => {
           this.loading = false;
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           if (!error.response) {
             this.$message.error("no internet");
           } else if (error.response.status == 422) {
             this.errors = error.response.data.errors;
             this.$message.error(error.response.data.message);
           } else if (error.response.status == 401) {
-            $nuxt.user = null;
+            this.$session.user = null;
             this.$message.error(error.response.data.message);
             this.$router.push({ path: "/login" });
           }
         });
     },
     async getPosts() {
-      this.$nuxt.$refs.loading.start();
+      this.$loading.start();
       axios
         .get("/posts")
         .then(response => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           this.posts = response.data;
         })
         .catch(error => {
-          this.$nuxt.$refs.loading.finish();
+          this.$loading.finish();
           if (!error.response) {
             this.getPosts();
           } else if (error.response.status == 401) {
-            $nuxt.user = null;
+            this.$session.user = null;
             this.$router.push({ path: "/login" });
             this.$message.error(error.response.data.message);
           } else if (error.response.status == 429) {
@@ -147,6 +144,6 @@ export default {
 </script>
 
 <style scoped>
-@import "~assets/css/album.css";
+@import "~/assets/css/album.css";
 </style>
 

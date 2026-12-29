@@ -3,9 +3,9 @@
     <span class="text-muted">
       <a href="#" @click.prevent="showModal" class="text-muted">{{post.comments.length}} Comments</a>
     </span>
-    <a-modal :footer="null" title :visible="visible" @ok="handleOk" @cancel="handleCancel">
+    <a-modal :footer="null" title :open="visible" @ok="handleOk" @cancel="handleCancel">
       <form autocomplete="off" @submit.prevent="addComment">
-        <div class="row form-group">
+        <div class="row mb-3">
           <div class="col-10 col-md-10 col-lg-10 col-xl-10">
             <input
               type="text"
@@ -34,7 +34,7 @@
           <small class="text-muted">{{solveDate(item.created_at)}}</small>
         </div>
         <div v-if="item.image" class="col-12">
-          <b-img :src="fullImagePath(item.image)" thumbnail center alt="Responsive image"></b-img>
+          <b-img :src="fullImagePath(item.image)" thumbnail placement="center" alt="Responsive image"></b-img>
         </div>
       </div>
     </a-modal>
@@ -42,7 +42,7 @@
 </template>
 <script>
 import moment from "moment";
-import Errors from "~/components/errors";
+import Errors from "~/components/errors.vue";
 export default {
   components: { Errors },
   props: ["post"],
@@ -74,9 +74,7 @@ export default {
     handleCancel(e) {
       this.visible = false;
     },
-    addComment() {
-      event.preventDefault();
-
+    addComment(event) {
       let form = event.target;
       let formData = new FormData(form);
       this.errors = null;

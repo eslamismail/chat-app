@@ -1,7 +1,7 @@
 <template>
   <div>
     <Nav />
-    <nuxt />
+    <slot />
   </div>
 </template>
 <script>

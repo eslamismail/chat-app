@@ -1,15 +1,16 @@
 import axios from "axios";
-const Cookie = process.client ? require("js-cookie") : undefined;
-window.axios = axios;
-export default ({ app, store, redirect }) => {
-  axios.defaults.baseURL = process.env.apiUrl;
+import Cookie from "js-cookie";
 
-  let token = Cookie.get("token");
-  axios.defaults.headers = {};
-  axios.defaults.headers["X-Requested-With"] = "XMLHttpRequest";
-  axios.defaults.headers["Accept"] = "application/json";
-  axios.defaults.headers["Content-Type"] = "application/json";
+window.axios = axios;
+
+export default defineNuxtPlugin(() => {
+  axios.defaults.baseURL = useRuntimeConfig().public.apiUrl;
+  // Content-Type is left to axios: forcing JSON would break FormData uploads.
+  axios.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
+  axios.defaults.headers.common["Accept"] = "application/json";
+
+  const token = Cookie.get("token");
   if (token) {
-    axios.defaults.headers.authorization = `Bearer ${token}`;
+    axios.defaults.headers.common.authorization = `Bearer ${token}`;
   }
-};
+});
